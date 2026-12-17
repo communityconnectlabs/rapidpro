@@ -14,6 +14,7 @@ class TwilioFlexType(TicketerType):
     CONFIG_CHAT_SERVICE_SID = "chat_service_sid"
     CONFIG_FLEX_FLOW_SID = "flex_flow_sid"
     CONFIG_WORKSPACE_SID = "workspace_sid"
+    CONFIG_WORKFLOW_SID = "workflow_sid"
 
     name = "Twilio Flex"
     slug = "twilioflex"
