@@ -1,0 +1,66 @@
+# Local infrastructure: Postgres/PostGIS 17, Redis, Elasticsearch 7.0
+# Start: docker compose up -d
+#
+# Postgres defaults match temba/settings.py (postgres / postgres on host port 5433).
+# Set DB_PASSWORD=postgres when running Django (Docker cannot use an empty DB password over TCP).
+# For CI-style credentials (temba/temba/temba), override POSTGRES_* in the environment.
+
+services:
+  postgres:
+    # Image is amd64-only; required on Apple Silicon (linux/arm64) — runs via QEMU.
+    platform: linux/amd64
+    image: postgis/postgis:17-3.5
+    container_name: ccl-postgres
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PUBLISH_PORT:-5433}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-ccl}
+    volumes:
+      - postgres_ccl_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ccl-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PUBLISH_PORT:-6379}:6379"
+    command: >
+      redis-server
+      --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.15.0
+    container_name: ccl-elasticsearch
+    restart: unless-stopped
+    ports:
+      - "${ELASTICSEARCH_PUBLISH_PORT:-9200}:9200"
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+
+volumes:
+  postgres_ccl_data:
+  redis_data:
+  elasticsearch_data:

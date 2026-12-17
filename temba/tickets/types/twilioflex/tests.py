@@ -35,8 +35,8 @@ class TwilioflexViewTest(TwilioflexMixin):
                 "account_sid": "AC12345",
                 "auth_token": "12345",
                 "chat_service_sid": "SI12345",
-                "flex_flow_sid": "FO12345",
                 "workspace_sid": "WS12345",
+                "workflow_sid": "WW12345",
             }
             response = self.client.post(self.connect_url, data=data)
             self.assertEqual(response.status_code, 200)
@@ -50,8 +50,8 @@ class TwilioflexViewTest(TwilioflexMixin):
             "account_sid": "AC12345",
             "auth_token": "12345",
             "chat_service_sid": "SI12345",
-            "flex_flow_sid": "FO12345",
             "workspace_sid": "WS12345",
+            "workflow_sid": "WW12345",
         }
         response = self.client.post(self.connect_url, data=data)
 
@@ -59,5 +59,7 @@ class TwilioflexViewTest(TwilioflexMixin):
 
         ticketer = Ticketer.objects.order_by("id").last()
         self.assertEqual("Twilio Flex", ticketer.name)
+        self.assertEqual("WW12345", ticketer.config[TwilioFlexType.CONFIG_WORKFLOW_SID])
+        self.assertNotIn(TwilioFlexType.CONFIG_FLEX_FLOW_SID, ticketer.config)
 
         self.assertRedirect(response, reverse("tickets.ticket_list"))

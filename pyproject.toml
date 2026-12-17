@@ -60,7 +60,7 @@ django-cors-headers = "^3.7.0"
 parse-rest = {git = "https://github.com/communityconnectlabs/ParsePy.git", rev = "master"}
 jellyfish = ">=1.2.1"
 pdfkit = "^0.6.1"
-Pillow = "^8.2.0"
+Pillow = "^10.4.0"
 python-gcm = "^0.4"
 smartmin = {git = "https://github.com/communityconnectlabs/smartmin.git", rev = "ccl-v7.0"}
 sorl-thumbnail = "^12.7.0"
